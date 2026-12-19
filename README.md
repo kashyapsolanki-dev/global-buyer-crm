@@ -4,23 +4,13 @@ A planned spreadsheet-based CRM for exporters and manufacturers.
 
 ## Project status
 
-**Repository setup is the only work completed so far.** All CRM modules below are planned and are not implemented. No CRM workbook has been built or generated. Excel and Google Sheets compatibility have not been validated.
+Repository setup is the only work completed so far on the default `main` branch. CRM modules remain planned. See `PROJECT_MASTER_PLAN.md` for scope and phases.
 
-## Planned modules (not implemented)
+## Repository workflow
 
-- Buyer and contact management
-- Lead pipeline and follow-ups
-- Quotations, samples, and orders
-- Country and product analysis
-- Sales forecasting and dashboard
+- `main` is the stable project branch and default branch.
+- `development` is the primary integration branch for Claude's development.
+- Base Claude work on `development`; use feature branches from it when practical and open pull requests targeting `development`.
+- Promote reviewed, stable work to `main` through a separate pull request. Do not push development work directly to `main`.
 
-## Repository structure
-
-- `docs/` - Project documentation
-- `development/` - Future development materials
-- `deliverables/excel/` - Planned Excel deliverables
-- `deliverables/google-sheets/` - Planned Google Sheets deliverables
-- `testing/` - Future testing materials
-- `assets/` - Future project assets
-
-See [PROJECT_MASTER_PLAN.md](PROJECT_MASTER_PLAN.md) for scope and planned phases. The changelog records repository setup only.
+This workflow guidance does not itself enforce branch permissions. See repository branch protection/rulesets; administrators should enable protections when available.
