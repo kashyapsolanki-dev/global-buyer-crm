@@ -12,6 +12,8 @@ Thumbs.db
 *.tmp
 *.temp
 *.log
+__pycache__/
+*.py[cod]
 
 # Office temporary lock files
 ~$*
