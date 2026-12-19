@@ -2,26 +2,35 @@
 
 ## Project
 
-**Global Buyer CRM - Exporter Edition** is planned as a spreadsheet-based CRM for exporters and manufacturers.
+**Global Buyer CRM - Exporter Edition** is a cross-platform spreadsheet CRM for exporters and manufacturers.
 
-## Current status
+## Scope
 
-Repository setup is the only work completed so far. Every CRM module in this plan is **planned, not implemented**. No workbook has been built or generated; Excel and Google Sheets compatibility have not been validated.
+V1 covers buyers, contacts, leads, lead product interests, activities, products, quotation series and immutable versions, acceptance history, allocation pools, order drafts and confirmations, order charges, cancellations, exchange-rate and unit-conversion snapshots, and forecast reporting.
 
-## Planned scope (not implemented)
+Invoices, payments, and shipment management are out of scope.
 
-- Buyer and contact management
-- Lead pipeline and follow-up tracking
-- Quotations, samples, and orders
-- Country and product analysis
-- Sales forecasting
-- Dashboard
+## Current delivery state
 
-## Planned phases
+- [x] Repository structure and baseline documentation.
+- [x] V1 data model, workbook schema, controlled values, and provisional decisions.
+- [x] Excel workbook template with filters, formula columns, validations, and guidance.
+- [x] Google Sheets import guidance.
+- [x] User guide and serialized confirmation/cancellation procedure.
+- [x] Repeatable tests for core acceptance, allocation, normalization, charge allocation, forecast, and cancellation rules.
+- [ ] Open the workbook in supported Excel versions and Google Sheets, inspect import behavior, and document verified application compatibility.
+- [ ] Obtain business decisions listed in `docs/IMPLEMENTATION_PLAN.md`.
+- [ ] Define organization-specific access-control, backup, and recovery procedures.
 
-1. Define requirements and data model.
-2. Design the workbook structure and user workflows.
-3. Implement planned modules and spreadsheet formulas.
-4. Test supported spreadsheet applications and document verified compatibility.
+## Design and operational caveats
 
-These phases are future work; no implementation or testing results are claimed.
+Workbook validation is advisory. A single authoritative workbook and one authorized confirmer at a time are required for v1 operations, but spreadsheets cannot guarantee atomic transactions under concurrent edits, offline copies, sync conflicts, or stale imports. Do not treat worksheet protection as security.
+
+The workbook contains provisional defaults. Obtain approval for currency precision, rounding, authorization roles, material scope criteria, conversion compatibility within a pool, and any charge-policy exceptions before production use.
+
+## Reproducible commands
+
+- Generate workbook: `python development/build_workbook.py`
+- Run core rule tests: `python -m unittest discover -s testing -v`
+
+See `docs/V1_SPECIFICATION.md` for detailed field and formula rules.
