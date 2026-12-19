@@ -2,16 +2,47 @@
 .DS_Store
 Thumbs.db
 
-# Editor and IDE files
+# Editors and IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# Temporary and log files
+# Temporary files and logs
 *.tmp
 *.temp
 *.log
+
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Local Python environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets/
+.aws/credentials
 
 # Office temporary lock files
 ~$*
