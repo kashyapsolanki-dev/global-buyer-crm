@@ -29,6 +29,8 @@ The workbook's `DataDictionary` tab lists every defined entity field, field clas
 | CurrencyRules | CurrencyCode | Per-currency minor-unit precision and rounding method; seeded values are provisional. |
 | Decisions | `DecisionID` | Unresolved business approval log with owner, status, and impact. |
 | Forecast | — | Three separate measures: Pipeline, Accepted-unbooked, and Booked sales. |
+| Dashboard | — | High-level forecast, acceptance, draft, and pool-exception summary. |
+| QuotationStatus | — | Draft/open/current/withdrawn/superseded/invalid quotation summary. |
 
 ## Field classes
 

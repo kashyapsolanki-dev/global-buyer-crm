@@ -77,6 +77,33 @@ SHEETS = {
             ["Disclaimer", "Forecast buckets are distinct measures; do not sum as recognized revenue.", "", "Invoices, payments, and shipments are out of scope."],
         ],
     },
+    "Dashboard": {
+        "kind": "forecast",
+        "rows": [
+            ["Metric", "Value", "Interpretation", "Control"],
+            ["Pipeline probability-weighted", "=SUM(Leads!O2:O201)", "Mutually exclusive open opportunities", "One source per LeadID"],
+            ["Accepted-unbooked", "=SUM(AllocationPools!R2:R201)", "Remaining current accepted value", "No superseded/withdrawn value"],
+            ["Booked sales net", "=SUMIF(Orders!Q2:Q201,\"<>\",Orders!P2:P201)-SUM(CancellationLineReversals!I2:I201)", "Confirmed order value less reversals", "Not recognized revenue"],
+            ["Open leads", "=COUNTIFS(Leads!D2:D201,\"<>Won\",Leads!D2:D201,\"<>Lost\",Leads!A2:A201,\"<>\" )", "Active and unclosed lead rows", "Review status values"],
+            ["Current accepted series", "=COUNTIF(AcceptanceHistory!O2:O201,\"Current\")", "Number of current accepted events", "Derived; never manually edited"],
+            ["Draft allocations", "=COUNTIF(Allocations!L2:L201,\"Draft\")", "Draft allocation rows; no capacity consumed", "Recheck at confirmation"],
+            ["Pool capacity exceptions", "=COUNTIF(AllocationPools!S2:S201,\"BLOCK*\")", "Pools requiring resolution", "Block until compatible"],
+            ["Invoices / payments / shipments", "Out of scope", "No workbook tables or forecast inclusion", "Future integration only"],
+        ],
+    },
+    "QuotationStatus": {
+        "kind": "forecast",
+        "rows": [
+            ["Status / Measure", "Count / Value", "Definition", "Use"],
+            ["Draft versions", "=COUNTIF(QuotationVersions!D2:D201,\"Draft\")", "Immutable draft records not yet submitted", "Not accepted"],
+            ["Submitted/open versions", "=COUNTIF(QuotationVersions!D2:D201,\"Submitted\")", "Submitted versions available for acceptance workflow", "May be unaccepted or pending"],
+            ["Current accepted versions", "=COUNTIF(AcceptanceHistory!O2:O201,\"Current\")", "Derived active acceptance events", "New orders must use these versions"],
+            ["Withdrawn acceptance events", "=COUNTIF(AcceptanceHistory!D2:D201,\"Withdrawn\")", "Recorded withdrawals", "No automatic reinstatement"],
+            ["Superseded versions", "=COUNTIF(QuotationVersions!D2:D201,\"Superseded\")", "Replaced versions", "Retain historical event links"],
+            ["Declined/expired/cancelled", "=COUNTIF(QuotationVersions!D2:D201,\"Declined\")+COUNTIF(QuotationVersions!D2:D201,\"Expired\")+COUNTIF(QuotationVersions!D2:D201,\"Cancelled\")", "Inactive quotation versions", "No active pool forecast"],
+            ["Invalid acceptance events", "=COUNTIF(AcceptanceHistory!N2:N201,\"DUPLICATE*\")+COUNTIF(AcceptanceHistory!N2:N201,\"*INVALID*\")+COUNTIF(AcceptanceHistory!N2:N201,\"BLOCK*\")", "Advisory validation messages", "Resolve before confirmation"],
+        ],
+    },
     "Decisions": {"columns": ["DecisionID", "Topic", "ProvisionalDefault", "DecisionRequired", "OwnerRole", "Status", "DecisionDate", "ApprovedValue", "ImplementationImpact"]},
     "DataDictionary": {
         "columns": ["Sheet/Table", "Field", "Meaning", "DataClass", "Key/Reference", "Validation/Rule"],

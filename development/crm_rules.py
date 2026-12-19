@@ -18,6 +18,7 @@ class AcceptanceEvent:
     correction_action: str = ""
     authorized: bool = True
     version_submitted: bool = True
+    version_series_id: str = ""
 
 
 class RuleViolation(ValueError):
@@ -52,6 +53,8 @@ def validate_acceptance_event(existing: list[AcceptanceEvent], new: AcceptanceEv
     if new.event_type == "Accepted":
         if not new.version_submitted:
             raise RuleViolation("only an eligible submitted version can be accepted")
+        if new.version_series_id and new.version_series_id != new.series_id:
+            raise RuleViolation("acceptance version must belong to the same quotation series")
         return
     if new.event_type == "Withdrawn":
         target = next((e for e in existing if e.event_id == new.target_event_id), None)
@@ -176,6 +179,64 @@ def net_booked(original_confirmed_value: Decimal, cancellation_reversals: Decima
     if net < 0:
         raise RuleViolation("cancellation reversals exceed original confirmed value")
     return net
+
+
+def validate_order_confirmation(
+    *,
+    source_is_current: bool,
+    quote_currency: str,
+    order_currency: str,
+    quote_product_id: str,
+    order_product_id: str,
+    quote_canonical_unit: str,
+    order_canonical_unit: str,
+    quote_conversion_factor: Decimal,
+    order_conversion_factor: Decimal,
+    remaining_capacity_base: Decimal,
+    proposed_quantity_base: Decimal,
+) -> None:
+    if not source_is_current:
+        raise RuleViolation("order must reference the current accepted quotation version")
+    if not quote_currency or quote_currency != order_currency:
+        raise RuleViolation("quotation and order currencies must match in v1")
+    if not quote_product_id or quote_product_id != order_product_id:
+        raise RuleViolation("order and quotation products must match")
+    if not quote_canonical_unit or quote_canonical_unit != order_canonical_unit:
+        raise RuleViolation("quotation and order canonical units must match")
+    if quote_conversion_factor <= 0 or order_conversion_factor <= 0:
+        raise RuleViolation("unit conversion factors must be positive")
+    if proposed_quantity_base < 0:
+        raise RuleViolation("allocation quantity cannot be negative")
+    if proposed_quantity_base > remaining_capacity_base:
+        raise RuleViolation("allocation exceeds remaining pool capacity")
+
+
+def validate_cancellation(
+    confirmed_uncanceled_quantity_base: Decimal,
+    proposed_canceled_quantity_base: Decimal,
+) -> None:
+    if confirmed_uncanceled_quantity_base < 0 or proposed_canceled_quantity_base < 0:
+        raise RuleViolation("confirmed and canceled quantities cannot be negative")
+    if proposed_canceled_quantity_base > confirmed_uncanceled_quantity_base:
+        raise RuleViolation("cancellation exceeds confirmed uncanceled quantity")
+
+
+def validate_pool_revision(
+    *,
+    existing_net_allocated_base: Decimal,
+    current_accepted_capacity_base: Decimal,
+    same_product_scope: bool,
+    same_canonical_unit: bool,
+    same_charge_treatment: bool,
+) -> None:
+    if existing_net_allocated_base < 0:
+        raise RuleViolation("existing net allocated quantity cannot be negative")
+    if current_accepted_capacity_base < 0:
+        raise RuleViolation("new pool capacity cannot be negative")
+    if current_accepted_capacity_base < existing_net_allocated_base:
+        raise RuleViolation("new accepted capacity cannot be below existing net allocations")
+    if not same_product_scope or not same_canonical_unit or not same_charge_treatment:
+        raise RuleViolation("materially changed pool scope requires a separate pool")
 
 
 def round_money(

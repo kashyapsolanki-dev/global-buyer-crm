@@ -6,6 +6,8 @@
 - Table schema, input guidance, formulas/validations, and data dictionary.
 - Acceptance, allocation, conversion, charge, cancellation, forecast, and concurrency rules.
 - Repeatable tests for core business rules.
+- Dashboard and quotation-status summary sheets.
+- JSON fixture and repeatable acceptance-test procedure.
 
 ## Remaining work before production
 

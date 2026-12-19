@@ -36,7 +36,7 @@ class WorkbookArtifactTests(unittest.TestCase):
                 "QuotationSeries", "QuotationVersions", "QuotationVersionLines",
                 "AllocationPools", "AcceptanceHistory", "Orders", "OrderLines",
                 "Allocations", "CancellationEvents", "CancellationLineReversals",
-                "Forecast", "DataDictionary",
+                "Forecast", "Dashboard", "QuotationStatus", "DataDictionary",
             }.issubset(sheets))
             self.assertGreaterEqual(len([name for name in archive.namelist() if name.startswith("xl/tables/table")]), 20)
 
@@ -70,6 +70,9 @@ class WorkbookArtifactTests(unittest.TestCase):
             self.assertTrue(any("BLOCK: SCOPE/PRICE/CAPACITY" in formula for formula in version_line_formulas))
             styles = ET.fromstring(archive.read("xl/styles.xml"))
             self.assertEqual(len(styles.findall("x:cellXfs/x:xf", NS)), 13)
+            dashboard = ET.fromstring(archive.read(f"xl/worksheets/sheet{by_name['Dashboard']}.xml"))
+            dashboard_formulas = [node.text for node in dashboard.findall(".//x:f", NS)]
+            self.assertTrue(any("Accepted-unbooked" not in formula and "AllocationPools" in formula for formula in dashboard_formulas))
 
 
 if __name__ == "__main__":

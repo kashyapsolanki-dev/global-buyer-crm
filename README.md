@@ -16,5 +16,6 @@ The initial repository contained planning documentation and placeholder director
 - Implementation plan and remaining approvals: [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
 - Workbook generation: `python development/build_workbook.py`
 - Rule validation: `python -m unittest discover -s testing -v`
+- Acceptance test procedure: [`testing/ACCEPTANCE_TEST_PLAN.md`](testing/ACCEPTANCE_TEST_PLAN.md)
 
 The workbook is dependency-free to regenerate and imports into Google Sheets. Review all provisional settings and pending business decisions before using real customer or commercial data.
