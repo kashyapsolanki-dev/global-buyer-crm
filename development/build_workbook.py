@@ -3,16 +3,21 @@
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
+from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from workbook_schema import FIELD_DESCRIPTIONS, LISTS, SHEETS
+from sample_data import build_sample_data
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "deliverables" / "excel" / "global-buyer-crm-v1.xlsx"
+BLANK_OUTPUT = ROOT / "deliverables" / "excel" / "global-buyer-crm-v1-blank.xlsx"
+SAMPLE_OUTPUT = ROOT / "deliverables" / "excel" / "global-buyer-crm-v1-sample.xlsx"
 ROWS = 201
 FOLLOWUP_HEADER_ROW = 5
 FOLLOWUP_DATA_ROWS = (ROWS - 1) * 2
@@ -61,7 +66,7 @@ def money_round(expression: str, precision: str, method: str) -> str:
 
 
 def is_date_field(field: str) -> bool:
-    return field.endswith("Date") or field.endswith("At") or field in {"EffectiveDate", "ApprovedAt"}
+    return field.endswith(("Date", "DateTime", "At")) or field in {"EffectiveDate", "ApprovedAt"}
 
 
 def is_percent_field(field: str) -> bool:
@@ -300,6 +305,18 @@ def xml_cell(row: ET.Element, ref: str, value: str, style: int = 0, formula: boo
 
 def xml_input_cell(row: ET.Element, ref: str, value: str, field: str, locked: bool = False) -> None:
     style = input_style(field, locked)
+    if is_date_field(field) and value != "":
+        try:
+            parsed = datetime.fromisoformat(value)
+        except ValueError:
+            parsed = None
+        if parsed is not None:
+            if parsed.tzinfo is not None:
+                parsed = parsed.astimezone(timezone.utc).replace(tzinfo=None)
+            serial = (parsed - datetime(1899, 12, 30)).total_seconds() / 86400
+            cell = ET.SubElement(row, tag("c"), {"r": ref, "s": str(style)})
+            ET.SubElement(cell, tag("v")).text = f"{serial:.10g}"
+            return
     if is_numeric_field(field) and value != "":
         try:
             numeric = float(value)
@@ -404,11 +421,48 @@ def worksheet_xml(name: str, config: dict, table_id: int) -> tuple[bytes, str | 
     ET.SubElement(root, tag("sheetFormatPr"), {"defaultRowHeight": "18"})
     data = ET.SubElement(root, tag("sheetData"))
     kind = config.get("kind", "table")
+    if config.get("column_widths"):
+        cols = ET.Element(tag("cols"))
+        for index, width in enumerate(config["column_widths"], 1):
+            ET.SubElement(cols, tag("col"), {
+                "min": str(index), "max": str(index), "width": str(width), "customWidth": "1",
+            })
+        root.insert(list(root).index(data), cols)
     if kind == "guide":
+        section_rows = set(config.get("section_rows", []))
+        header_rows = set(config.get("header_rows", []))
         for ridx, values in enumerate(config["rows"], 1):
-            row = ET.SubElement(data, tag("row"), {"r": str(ridx)})
+            row = ET.SubElement(data, tag("row"), {
+                "r": str(ridx),
+                "ht": "24" if ridx == 1 or ridx in section_rows or ridx in header_rows else "32",
+                "customHeight": "1",
+            })
             for cidx, value in enumerate(values, 1):
-                xml_cell(row, f"{col_name(cidx)}{ridx}", str(value), 1 if ridx == 1 else 0)
+                style = 1 if ridx == 1 or ridx in section_rows or ridx in header_rows else 15
+                xml_cell(row, f"{col_name(cidx)}{ridx}", str(value), style)
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True), None
+    if kind == "dashboard":
+        row = ET.SubElement(data, tag("row"), {"r": "1", "ht": "30", "customHeight": "1"})
+        xml_cell(row, "A1", "Global Buyer CRM — Sales & Activity Dashboard", 1)
+        card_columns = [1, 4, 7, 10]
+        for index, card in enumerate(config["cards"]):
+            label_row, value_row = ((2, 3) if index < 4 else (5, 6))
+            column = card_columns[index % 4]
+            row = data.find(f"{tag('row')}[@r='{label_row}']")
+            if row is None:
+                row = ET.SubElement(data, tag("row"), {"r": str(label_row), "ht": "26", "customHeight": "1"})
+            xml_cell(row, f"{col_name(column)}{label_row}", card[0], 1)
+            row = data.find(f"{tag('row')}[@r='{value_row}']")
+            if row is None:
+                row = ET.SubElement(data, tag("row"), {"r": str(value_row), "ht": "34", "customHeight": "1"})
+            value_style = 13 if card[2] == "money" else 14
+            xml_cell(row, f"{col_name(column)}{value_row}", card[1], value_style, True)
+        row = ET.SubElement(data, tag("row"), {"r": "8", "ht": "24", "customHeight": "1"})
+        xml_cell(row, "A8", "Status guidance and next action", 1)
+        for row_number, values in enumerate(config["guidance"], 9):
+            row = ET.SubElement(data, tag("row"), {"r": str(row_number), "ht": "36", "customHeight": "1"})
+            for column, value in enumerate(values, 1):
+                xml_cell(row, f"{col_name(column)}{row_number}", value, 1 if row_number == 9 else 15)
         return ET.tostring(root, encoding="utf-8", xml_declaration=True), None
     if kind == "forecast":
         rows = config["rows"]
@@ -579,23 +633,31 @@ def styles_xml() -> bytes:
     ET.SubElement(numfmts, tag("numFmt"), {"numFmtId": "165", "formatCode": "yyyy-mm-dd hh:mm"})
     ET.SubElement(numfmts, tag("numFmt"), {"numFmtId": "166", "formatCode": "0%"})
     ET.SubElement(numfmts, tag("numFmt"), {"numFmtId": "167", "formatCode": "0"})
-    fonts = ET.SubElement(root, tag("fonts"), {"count": "2"})
+    fonts = ET.SubElement(root, tag("fonts"), {"count": "3"})
     ET.SubElement(fonts, tag("font"))
     font = ET.SubElement(fonts, tag("font"))
     ET.SubElement(font, tag("b"))
     ET.SubElement(font, tag("color"), {"rgb": "FFFFFFFF"})
     ET.SubElement(font, tag("sz"), {"val": "11"})
-    fills = ET.SubElement(root, tag("fills"), {"count": "2"})
+    large_font = ET.SubElement(fonts, tag("font"))
+    ET.SubElement(large_font, tag("b"))
+    ET.SubElement(large_font, tag("color"), {"rgb": "FF1F1F1F"})
+    ET.SubElement(large_font, tag("sz"), {"val": "14"})
+    fills = ET.SubElement(root, tag("fills"), {"count": "3"})
     ET.SubElement(fills, tag("fill"))
     fill = ET.SubElement(fills, tag("fill"))
     ET.SubElement(fill, tag("patternFill"), {"patternType": "solid"})
     ET.SubElement(fill[0], tag("fgColor"), {"rgb": "FF1F4E78"})
     ET.SubElement(fill[0], tag("bgColor"), {"indexed": "64"})
+    card_fill = ET.SubElement(fills, tag("fill"))
+    ET.SubElement(card_fill, tag("patternFill"), {"patternType": "solid"})
+    ET.SubElement(card_fill[0], tag("fgColor"), {"rgb": "FFD9EAF7"})
+    ET.SubElement(card_fill[0], tag("bgColor"), {"indexed": "64"})
     borders = ET.SubElement(root, tag("borders"), {"count": "1"})
     ET.SubElement(borders, tag("border"))
     style_xfs = ET.SubElement(root, tag("cellStyleXfs"), {"count": "1"})
     ET.SubElement(style_xfs, tag("xf"), {"numFmtId": "0", "fontId": "0", "fillId": "0", "borderId": "0"})
-    xfs = ET.SubElement(root, tag("cellXfs"), {"count": "13"})
+    xfs = ET.SubElement(root, tag("cellXfs"), {"count": "16"})
     ET.SubElement(xfs, tag("xf"), {"numFmtId": "0", "fontId": "0", "fillId": "0", "borderId": "0", "xfId": "0"})
     ET.SubElement(xfs, tag("xf"), {"numFmtId": "0", "fontId": "1", "fillId": "1", "borderId": "0", "xfId": "0", "applyFont": "1", "applyFill": "1"})
     ET.SubElement(xfs, tag("xf"), {"numFmtId": "0", "fontId": "0", "fillId": "0", "borderId": "0", "xfId": "0", "applyNumberFormat": "1"})
@@ -614,6 +676,17 @@ def styles_xml() -> bytes:
     editable_integer = ET.SubElement(xfs, tag("xf"), {"numFmtId": "167", "fontId": "0", "fillId": "0", "borderId": "0", "xfId": "0", "applyNumberFormat": "1", "applyProtection": "1"})
     ET.SubElement(editable_integer, tag("protection"), {"locked": "0"})
     ET.SubElement(xfs, tag("xf"), {"numFmtId": "167", "fontId": "0", "fillId": "0", "borderId": "0", "xfId": "0", "applyNumberFormat": "1"})
+    for num_fmt in ("164", "167"):
+        xf = ET.SubElement(xfs, tag("xf"), {
+            "numFmtId": num_fmt, "fontId": "2", "fillId": "2", "borderId": "0",
+            "xfId": "0", "applyNumberFormat": "1", "applyFont": "1", "applyFill": "1",
+        })
+        ET.SubElement(xf, tag("alignment"), {"horizontal": "center", "vertical": "center", "wrapText": "1"})
+    wrapped = ET.SubElement(xfs, tag("xf"), {
+        "numFmtId": "0", "fontId": "0", "fillId": "0", "borderId": "0",
+        "xfId": "0", "applyAlignment": "1",
+    })
+    ET.SubElement(wrapped, tag("alignment"), {"vertical": "top", "wrapText": "1"})
     cellstyles = ET.SubElement(root, tag("cellStyles"), {"count": "1"})
     ET.SubElement(cellstyles, tag("cellStyle"), {"name": "Normal", "xfId": "0", "builtinId": "0"})
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
@@ -674,10 +747,14 @@ def content_types(sheet_count: int, table_count: int) -> bytes:
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def main() -> None:
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+def generate_workbook(output_path: Path, sample_data: bool = False) -> Path:
+    output_path = Path(output_path)
+    if not output_path.is_absolute():
+        output_path = ROOT / output_path
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     names = list(SHEETS)
     table_index = 0
+    sample_rows = build_sample_data() if sample_data else {}
     table_map: dict[str, int] = {}
     for name, config in SHEETS.items():
         if config.get("kind", "table") in {"table", "followup"}:
@@ -685,6 +762,8 @@ def main() -> None:
             table_map[name] = table_index
     workbook_sheets = {}
     for name, config in SHEETS.items():
+        if sample_data and name in sample_rows:
+            config = {**config, "rows": sample_rows[name]}
         if name == "DataDictionary":
             rows = []
             for table, table_config in SHEETS.items():
@@ -716,7 +795,7 @@ def main() -> None:
         "Type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument",
         "Target": "xl/workbook.xml",
     })
-    with ZipFile(OUTPUT, "w", ZIP_DEFLATED) as archive:
+    with ZipFile(output_path, "w", ZIP_DEFLATED) as archive:
         archive.writestr("[Content_Types].xml", content_types(len(names), table_index))
         archive.writestr("_rels/.rels", ET.tostring(root_rels, encoding="utf-8", xml_declaration=True))
         archive.writestr("xl/workbook.xml", wb)
@@ -736,7 +815,35 @@ def main() -> None:
                     row_count = max(ROWS, len(config.get("rows", [])) + 1)
                     header_row = 1
                 archive.writestr(f"xl/tables/table{table_map[name]}.xml", table_xml(table_map[name], name, config["columns"], row_count, header_row))
-    print(f"Created {OUTPUT.relative_to(ROOT)} ({OUTPUT.stat().st_size:,} bytes)")
+    try:
+        display_path = output_path.relative_to(ROOT)
+    except ValueError:
+        display_path = output_path
+    print(f"Created {display_path} ({output_path.stat().st_size:,} bytes)")
+    return output_path
+
+
+def build_release_artifacts() -> tuple[Path, Path, Path]:
+    generate_workbook(BLANK_OUTPUT)
+    generate_workbook(SAMPLE_OUTPUT, sample_data=True)
+    generate_workbook(OUTPUT)
+    return BLANK_OUTPUT, SAMPLE_OUTPUT, OUTPUT
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Generate blank and fictional sample CRM workbooks.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--sample-data", action="store_true", help="Generate the fictional sample workbook.")
+    modes.add_argument("--release", action="store_true", help="Generate blank, sample, and legacy blank release artifacts.")
+    parser.add_argument("--output", type=Path, help="Override the output path for a single workbook.")
+    args = parser.parse_args(argv)
+    if args.release:
+        if args.output:
+            parser.error("--output cannot be combined with --release")
+        build_release_artifacts()
+        return
+    output_path = args.output or (SAMPLE_OUTPUT if args.sample_data else BLANK_OUTPUT)
+    generate_workbook(output_path, sample_data=args.sample_data)
 
 
 if __name__ == "__main__":

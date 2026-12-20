@@ -2,14 +2,27 @@
 
 ## Setup
 
-1. Download/open `deliverables/excel/global-buyer-crm-v1.xlsx`, or upload it to Google Drive and choose Open with Google Sheets.
-2. Read `StartHere`, `Config`, `Decisions`, and `docs/V1_SPECIFICATION.md`.
-3. Decide the base currency, approve or replace the provisional precision and rounding method for each currency in `CurrencyRules`, and assign authorized confirmer and correction roles.
-4. Set up reference data first: countries/currencies, products, canonical units, approved unit conversions, buyers, and users/owners.
-5. Formula columns and append-only event/snapshot sheets are protected against routine edits. The authorized confirmer temporarily unprotects an append-only sheet to add an event/snapshot, then protects it again. After submitting a quotation or confirming an order, lock the completed record row. These steps deter accidental edits, not authorized tampering. Set actual user access using Drive/OneDrive permissions.
-6. Confirm the named ranges and data validations survived import to Sheets. Recreate them if needed; do not assume import preserved protection or validation behavior.
+1. For live records, use `deliverables/excel/global-buyer-crm-v1-blank.xlsx`. Use `deliverables/excel/global-buyer-crm-v1-sample.xlsx` only to explore fictional example data. `global-buyer-crm-v1.xlsx` remains a blank compatibility copy.
+2. Generate all releases with `python development/build_workbook.py --release`; generate a single sample workbook with `python development/build_workbook.py --sample-data`. The builder creates ISO date values as spreadsheet date serials.
+3. Read `StartHere`, `Config`, `Decisions`, and `docs/V1_SPECIFICATION.md`.
+4. Decide the base currency, approve or replace the provisional precision and rounding method for each currency in `CurrencyRules`, and assign authorized confirmer and correction roles.
+5. Set up reference data first: countries/currencies, products, canonical units, approved unit conversions, buyers, and users/owners.
+6. Formula columns and append-only event/snapshot sheets are protected against routine edits. The authorized confirmer temporarily unprotects an append-only sheet to add an event/snapshot, then protects it again. After submitting a quotation or confirming an order, lock the completed record row. These steps deter accidental edits, not authorized tampering. Set actual user access using Drive/OneDrive permissions.
+7. Confirm the named ranges and data validations survived import to Sheets. Recreate them if needed; do not assume import preserved protection or validation behavior.
 
 Do not use live customer data until pending business decisions are approved and backup/recovery ownership is assigned.
+
+## Workbook releases and layout
+
+The workbook has 34 sheets in three `StartHere` navigation groups:
+
+- **Daily CRM Workspace:** Buyers, Contacts, Leads, LeadProductInterests, Activities, FollowUpManager, SampleTracker, Templates, Products, QuotationSeries, QuotationVersions, QuotationVersionLines, Orders, OrderLines, Allocations.
+- **Analysis & Dashboards:** Dashboard, Forecast, QuotationStatus, CountryAnalysis, ProductAnalysis.
+- **Advanced / Governance Controls:** Config, CurrencyRules, AllocationPools, AcceptanceHistory, ExchangeRateSnapshots, UnitConversionSnapshots, QuoteCharges, QuoteLineChargeShares, OrderCharges, CancellationEvents, CancellationLineReversals, Decisions, DataDictionary.
+
+The blank release contains no buyer, lead, product, sample, quote, order, or activity demo records; reference/configuration rows and reusable message templates remain. The fictional sample release demonstrates 8 buyers in the US, UK, UAE, Germany, Australia, Canada, France, and Japan; 12 contacts, 6 products, 10 leads, 6 samples, 6 quotation series/versions with FX snapshots and fixed charges, 4 confirmed orders, and 12 activities. One accepted quotation produces two partial/repeat orders from the same pool. Follow-up example dates are generated relative to the build date so overdue, due-today, and upcoming buckets are represented when the file is built. Sample contact details, rates, tracking references, and order history are illustrative only.
+
+Use `docs/COMPATIBILITY_CHECKLIST.md` to record application/version, reviewer, test date, artifact hash, formula and import checks, dropdowns, named ranges, protection, print/PDF layout, issues, and final sign-off for both Excel and Google Sheets. Compatibility has not been verified until that checklist is completed in each target application.
 
 ## Record IDs
 

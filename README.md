@@ -4,7 +4,9 @@ A spreadsheet-first CRM for exporters and manufacturers. V1 includes buyer and l
 
 ## Status
 
-The v1 workbook, generator, specification, guidance, and repeatable Python tests are integrated on `development`. The workbook has 34 sheets and 200 prepared data rows per principal table. Spreadsheet validation is advisory and does not provide database transaction guarantees.
+The v1 workbook, generator, specification, guidance, and repeatable Python tests are integrated on `development`. The 34-sheet release includes a clean blank workbook and a separate fictional international sample workbook; record tables have 200 prepared rows and the formula-only follow-up queue has 400 rows. Spreadsheet validation is advisory and does not provide database transaction guarantees.
+
+Generate release workbooks with `python development/build_workbook.py --release`. Use `global-buyer-crm-v1-blank.xlsx` for live records and `global-buyer-crm-v1-sample.xlsx` only for exploration. `global-buyer-crm-v1.xlsx` remains a blank compatibility copy. Excel and Google Sheets behavior still requires manual sign-off using `docs/COMPATIBILITY_CHECKLIST.md`.
 
 ## Branch workflow
 
