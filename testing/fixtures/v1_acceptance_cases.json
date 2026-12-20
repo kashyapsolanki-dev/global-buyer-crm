@@ -1,0 +1,60 @@
+{
+  "allocation_revisions": [
+    {
+      "id": "T-01",
+      "case": "V1 authorizes 100; 40 confirmed; V2 authorizes 120",
+      "accepted_capacity_base": "120",
+      "confirmed_base": "40",
+      "canceled_base": "0",
+      "expected_remaining_base": "80"
+    },
+    {
+      "id": "T-02",
+      "case": "V2 reduces capacity below existing net allocations",
+      "accepted_capacity_base": "20",
+      "confirmed_base": "40",
+      "canceled_base": "0",
+      "expected": "BLOCK"
+    }
+  ],
+  "acceptance_events": [
+    {"id": "T-13", "case": "Withdraw V2 leaves no current acceptance", "expected": "NO_CURRENT"},
+    {"id": "T-14", "case": "Reaccept V1 requires new event", "expected": "V1_CURRENT"},
+    {"id": "T-15", "case": "Duplicate/cross-series/already-withdrawn/self event", "expected": "BLOCK"}
+  ],
+  "unit_snapshot": {
+    "id": "T-08",
+    "quoted_quantity": "10",
+    "quoted_unit": "carton",
+    "factor_to_base": "12",
+    "base_quantity": "120",
+    "order_quantity_piece": "60",
+    "expected_remaining_piece": "60"
+  },
+  "cancellation": {
+    "id": "T-09",
+    "confirmed_quantity": "40",
+    "canceled_quantity": "10",
+    "net_allocated_quantity": "30",
+    "restored_pool_quantity": "10"
+  },
+  "charges": [
+    {
+      "id": "T-10",
+      "charge": "0.02",
+      "weights": {"QVL-1": "1", "QVL-2": "1", "QVL-ZERO": "0"},
+      "expected": {"QVL-1": "0.01", "QVL-2": "0.01", "QVL-ZERO": "0.00"}
+    },
+    {
+      "id": "T-11",
+      "charge": "10",
+      "weights": {"QVL-1": "0"},
+      "expected": "BLOCK"
+    }
+  ],
+  "forecast": {
+    "pipeline_sources": ["Lead Estimate", "Open Quotation"],
+    "accepted_quotations_in_pipeline": false,
+    "booked_sales_uses": "confirmed order prices and charges minus cancellation reversals"
+  }
+}
