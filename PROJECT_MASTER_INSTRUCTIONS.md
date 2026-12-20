@@ -21,9 +21,9 @@ Build and maintain **Global Buyer CRM - Exporter Edition**, a spreadsheet-first 
 
 ## Current v1 baseline and scope
 
-V1 is a 29-sheet Excel workbook with corresponding Google Sheets import guidance. Principal table sheets have 200 prepared data rows (rows 2-201); formulas, validations, and named ranges are sized for this prepared capacity. Extending that capacity requires deliberate updates to dependent formulas, ranges, and validations.
+V1 on `development` is a 34-sheet Excel workbook with corresponding Google Sheets import guidance; it preserves the original 29-sheet baseline and adds SampleTracker, FollowUpManager, Templates, CountryAnalysis, and ProductAnalysis. Principal record tables have 200 prepared data rows (rows 2-201); FollowUpManager combines the 200-row Leads and Activities capacities into a 400-row formula-only view. Formulas, validations, and named ranges are sized for these capacities. Extending them requires deliberate updates to dependent formulas, ranges, and validations.
 
-The existing baseline covers buyers and contacts, leads and product interests, activities, quotation series and immutable versions, append-only acceptance history, allocation pools and line allocations, exchange-rate and unit-conversion snapshots, orders, cancellation events/reversals, charges, and forecast/reporting views. Preserve this existing workbook and its business rules when integrating or extending the project.
+The baseline covers buyers and contacts, leads and product interests, activities and follow-ups, sample tracking, reusable outreach templates, quotation series and immutable versions, append-only acceptance history, allocation pools and line allocations, exchange-rate and unit-conversion snapshots, orders, cancellation events/reversals, charges, and forecast/analysis views. Preserve this existing workbook and its business rules when integrating or extending the project.
 
 Invoices, payments, and shipment management are outside v1 scope. Spreadsheet validation and sheet protection are advisory, not access control or atomic transaction enforcement. Operational confirmations require one authoritative workbook and a serialized process with one authorized confirmer at a time.
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date, timedelta
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 from typing import Iterable
 
@@ -23,6 +24,40 @@ class AcceptanceEvent:
 
 class RuleViolation(ValueError):
     """Raised when an attempted CRM state transition violates a v1 rule."""
+
+
+FOLLOW_UP_BUCKETS = (
+    "Overdue",
+    "Due Today",
+    "Due Next 7 Days",
+    "Upcoming",
+    "Completed/No Date",
+)
+SAMPLE_SENT_STATUSES = frozenset({
+    "Dispatched",
+    "Delivered",
+    "Feedback Received",
+    "Approved",
+    "Rejected",
+    "Converted",
+})
+
+
+def follow_up_bucket(due_date: date | None, completed_at: date | None = None, today: date | None = None) -> str:
+    if completed_at is not None or due_date is None:
+        return "Completed/No Date"
+    current_date = today or date.today()
+    if due_date < current_date:
+        return "Overdue"
+    if due_date == current_date:
+        return "Due Today"
+    if due_date <= current_date + timedelta(days=7):
+        return "Due Next 7 Days"
+    return "Upcoming"
+
+
+def sample_is_sent(status: str) -> bool:
+    return status in SAMPLE_SENT_STATUSES
 
 
 def current_acceptance(events: Iterable[AcceptanceEvent], series_id: str) -> AcceptanceEvent | None:

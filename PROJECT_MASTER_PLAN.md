@@ -6,7 +6,7 @@
 
 ## Scope
 
-V1 covers buyers, contacts, leads, lead product interests, activities, products, quotation series and immutable versions, acceptance history, allocation pools, order drafts and confirmations, order charges, cancellations, exchange-rate and unit-conversion snapshots, and forecast reporting.
+V1 covers buyers, contacts, leads, lead product interests, activities and follow-up queue, products and product analysis, sample tracking, outreach templates, country analysis, quotation series and immutable versions, acceptance history, allocation pools, order drafts and confirmations, order charges, cancellations, exchange-rate and unit-conversion snapshots, and forecast reporting.
 
 Invoices, payments, and shipment management are out of scope.
 
@@ -18,6 +18,7 @@ Invoices, payments, and shipment management are out of scope.
 - [x] Google Sheets import guidance.
 - [x] User guide and serialized confirmation/cancellation procedure.
 - [x] Repeatable tests for core acceptance, allocation, normalization, charge allocation, forecast, and cancellation rules.
+- [x] Sample tracking, formula-driven follow-up queue, outreach templates, country/product analysis, and in-workbook navigation/data dictionary.
 - [ ] Open the workbook in supported Excel versions and Google Sheets, inspect import behavior, and document verified application compatibility.
 - [ ] Obtain business decisions listed in `docs/IMPLEMENTATION_PLAN.md`.
 - [ ] Define organization-specific access-control, backup, and recovery procedures.

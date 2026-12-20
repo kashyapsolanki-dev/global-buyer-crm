@@ -1,10 +1,10 @@
 # Global Buyer CRM - Exporter Edition
 
-A spreadsheet-first CRM for exporters and manufacturers. V1 includes buyer and lead tracking, product interests, activities, quotation versions and acceptance history, allocation pools, confirmed orders, cancellations, and forecast reporting. Invoices, payments, and shipments are out of scope.
+A spreadsheet-first CRM for exporters and manufacturers. V1 includes buyer and lead tracking, product interests, activities, sample tracking, formula-driven follow-ups, outreach templates, quotation versions and acceptance history, allocation pools, confirmed orders, cancellations, and country/product analysis. Invoices, payments, and shipment management are out of scope.
 
 ## Status
 
-The v1 workbook, generator, specification, guidance, and repeatable Python tests are integrated on `development`. The workbook has 29 sheets and 200 prepared data rows per principal table. Spreadsheet validation is advisory and does not provide database transaction guarantees.
+The v1 workbook, generator, specification, guidance, and repeatable Python tests are integrated on `development`. The workbook has 34 sheets and 200 prepared data rows per principal table. Spreadsheet validation is advisory and does not provide database transaction guarantees.
 
 ## Branch workflow
 

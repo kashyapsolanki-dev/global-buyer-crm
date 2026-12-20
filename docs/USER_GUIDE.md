@@ -39,6 +39,15 @@ Formula-generated sequences and workbook validations are not concurrency-safe. T
 10. Use the serialized confirmation procedure before confirming.
 11. Record cancellations as events and detailed line reversals; do not delete confirmed orders.
 
+## Samples, follow-ups, templates, and analysis
+
+- Record one sample request or dispatch in `SampleTracker`. Status, quantity, cost, buyer, lead, product, and optional converted order are tracked here. Courier and tracking number are references only; shipment execution and management remain out of scope.
+- Use `FollowUpManager` as a read-only, formula-driven queue. It combines eligible open leads with all activities; lead actions are generated from the lead name, while activity dates and next actions come from `Activities`. Do not enter duplicate follow-up records in this sheet. Its KPI counts group rows into Overdue, Due Today, Due Next 7 Days, Upcoming, and Completed/No Date. No due date is grouped with completed activities under the requested combined bucket.
+- Copy an appropriate Email or WhatsApp message from `Templates`, then replace every `{{Placeholder}}`. Check do-not-contact preferences and verify quotation/order references before sending.
+- `CountryAnalysis` is seeded with the supported country codes; enter/update country keys in the prepared rows if extending the list, then review the formula-driven rollups. It reports submitted quote values and confirmed order values net of cancellation reversals.
+- `ProductAnalysis` follows the product rows in `Products`; update the product master rather than editing its formula fields. Quoted quantities include submitted quotation versions only. Ordered quantity/value are net of cancellation reversals. `OrderedValueTransaction` is blank when more than one transaction currency would make a combined total misleading.
+- Principal record tables have 200 prepared rows. `FollowUpManager` has 400 formula rows to cover up to 200 leads plus 200 activities. Extending capacity requires extending and checking the associated formulas, tables, validations, and named ranges.
+
 ## Acceptance history
 
 Enter an `Accepted` event only for a submitted version in its own series. Sequence numbers must increase within the series. A `Withdrawn` event must reference the current, unwithdrawn acceptance event. Withdrawal leaves no current accepted version. To use an older version again, append a new Accepted event; never edit a prior event or set a current flag manually.

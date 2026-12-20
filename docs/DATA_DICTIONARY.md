@@ -10,6 +10,9 @@ The workbook's `DataDictionary` tab lists every defined entity field, field clas
 | Products | `ProductID` | Product catalog and canonical base unit. |
 | LeadProductInterests | `LeadProductInterestID` | Lead/product junction; references Lead and Product. |
 | Activities | `ActivityID` | Follow-up/task history with explicit optional Buyer, Contact, Lead, QuotationSeries, and Order IDs. |
+| SampleTracker | `SampleID` | Sample request, dispatch reference, status, feedback, and optional order conversion link. Courier and tracking details are references only; shipment management is out of scope. |
+| FollowUpManager | — | Formula-only queue combining lead follow-up dates and activity due dates/next actions; does not duplicate manual entry. |
+| Templates | `TemplateID` | Ready-to-copy Email and WhatsApp outreach/follow-up templates with placeholders. |
 | QuotationSeries | `QuotationSeriesID` | Stable commercial opportunity series; current acceptance fields are derived. |
 | QuotationVersions | `QuotationVersionID` | Immutable submitted quote terms, FX snapshot, and status; references series. |
 | QuotationVersionLines | `QuotationVersionLineID` | Product, quoted quantity/price, conversion snapshot, and persistent allocation pool. |
@@ -30,7 +33,11 @@ The workbook's `DataDictionary` tab lists every defined entity field, field clas
 | Decisions | `DecisionID` | Unresolved business approval log with owner, status, and impact. |
 | Forecast | — | Three separate measures: Pipeline, Accepted-unbooked, and Booked sales. |
 | Dashboard | — | High-level forecast, acceptance, draft, and pool-exception summary. |
+| CountryAnalysis | — | Country rollups for buyers, active leads, weighted pipeline, submitted quotes, samples sent, confirmed orders, net order base value, and closed-lead win rate. |
+| ProductAnalysis | — | Product rollups for lead interest, submitted quoted quantity, samples, and net confirmed order quantity/value. Transaction-value totals are blank when multiple currencies would otherwise be mixed. |
 | QuotationStatus | — | Draft/open/current/withdrawn/superseded/invalid quotation summary. |
+
+`Leads`, `QuotationVersions`, `QuotationVersionLines`, `Orders`, and `OrderLines` append formula-derived analysis helpers at the end of their existing columns. The helpers link buyer country, parent quotation/order status, and net confirmed values after cancellation reversals; original v1 fields and calculations remain in place.
 
 ## Field classes
 

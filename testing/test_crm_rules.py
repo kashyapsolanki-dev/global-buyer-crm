@@ -1,6 +1,7 @@
 import sys
 import unittest
 import json
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -23,6 +24,8 @@ from crm_rules import (  # noqa: E402
     validate_order_confirmation,
     validate_pool_revision,
     validate_acceptance_event,
+    follow_up_bucket,
+    sample_is_sent,
 )
 
 
@@ -80,6 +83,27 @@ class AcceptanceFixtureTests(unittest.TestCase):
         )
         forecast = self.fixture["forecast"]
         self.assertFalse(forecast["accepted_quotations_in_pipeline"])
+
+
+class CoreCrmModuleRuleTests(unittest.TestCase):
+    def test_follow_up_bucket_boundaries_and_completion(self):
+        today = date(2026, 12, 20)
+        self.assertEqual(follow_up_bucket(today - timedelta(days=1), today=today), "Overdue")
+        self.assertEqual(follow_up_bucket(today, today=today), "Due Today")
+        self.assertEqual(follow_up_bucket(today + timedelta(days=7), today=today), "Due Next 7 Days")
+        self.assertEqual(follow_up_bucket(today + timedelta(days=8), today=today), "Upcoming")
+        self.assertEqual(follow_up_bucket(None, today=today), "Completed/No Date")
+        self.assertEqual(
+            follow_up_bucket(today - timedelta(days=2), completed_at=today, today=today),
+            "Completed/No Date",
+        )
+
+    def test_sample_sent_statuses_include_post_dispatch_states(self):
+        for status in ("Dispatched", "Delivered", "Feedback Received", "Approved", "Rejected", "Converted"):
+            with self.subTest(status=status):
+                self.assertTrue(sample_is_sent(status))
+        self.assertFalse(sample_is_sent("Requested"))
+        self.assertFalse(sample_is_sent("Preparing"))
 
 
 class AcceptanceHistoryTests(unittest.TestCase):
